@@ -1,0 +1,6 @@
+Hi {{ FirstName }},
+
+Just reaching out quickly to connect.
+
+Best,
+Julien

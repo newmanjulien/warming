@@ -8,7 +8,7 @@ Increase that later
 
 We should send from 8am PT to 4pm ET  
 And Monday to Friday  
-This is 12 emails per day and ~50 per week
+This is 12 emails per day
 
 ```yaml
 on:

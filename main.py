@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import config
 from email_sender import connect_smtp, send_email
 
-FIELDNAMES = ["Email", "Sent"]
+FIELDNAMES = ["Email", "Sent", "Sender"]
 
 
 def load_template(filename):
@@ -73,6 +73,7 @@ def main():
                     try:
                         send_email(server, sender, to_email, subject, body)
                         contact["Sent"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                        contact["Sender"] = sender["address"]
                         save_contacts(contacts)
                         sent_count += 1
                         print(f"Sent email to {to_email}")

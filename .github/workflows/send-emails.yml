@@ -3,7 +3,7 @@ name: Send Warming Emails
 on:
   schedule:
     # Every hour, every day, at :17 (same as verifier; off the top of the hour to reduce dropped runs).
-    - cron: "17 * * * *"
+    - cron: "37 * * * *"
   workflow_dispatch:
 
 permissions:

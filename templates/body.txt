@@ -1,6 +1,6 @@
-Hi {{ FirstName }},
+Hey folks,
 
-Just reaching out quickly to connect.
+Do you have private offices that will be available soon? I'm looking for a space starting in ~May.
 
 Best,
 Julien

@@ -1,6 +1,5 @@
 import csv
 import random
-import re
 import smtplib
 import sys
 import time
@@ -9,28 +8,11 @@ from datetime import datetime, timezone
 import config
 from email_sender import connect_smtp, send_email
 
-FIELDNAMES = ["FirstName", "Email", "Sent"]
-PLACEHOLDER_RE = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
+FIELDNAMES = ["Email", "Sent"]
 
 
 def load_template(filename):
     return (config.TEMPLATES_DIR / filename).read_text(encoding="utf-8")
-
-
-def personalize(text, contact):
-    def replace(match):
-        key = match.group(1)
-        if key not in contact:
-            raise ValueError(f"Unknown template variable: {{{{ {key} }}}}")
-        value = contact[key].strip()
-        if not value:
-            raise ValueError(f"Empty value for template variable: {key}")
-        return value
-
-    rendered = PLACEHOLDER_RE.sub(replace, text)
-    if "{{" in rendered or "}}" in rendered:
-        raise ValueError("Unclosed or malformed template placeholder")
-    return rendered
 
 
 def load_contacts():
@@ -60,8 +42,8 @@ def get_sender():
 
 
 def main():
-    subject_template = load_template("subject.txt")
-    body_template = load_template("body.txt")
+    subject = load_template("subject.txt")
+    body = load_template("body.txt")
 
     contacts = load_contacts()
     pending = [c for c in contacts if not c["Sent"]]
@@ -80,13 +62,6 @@ def main():
                         break
 
                     to_email = contact["Email"]
-                    try:
-                        subject = personalize(subject_template, contact)
-                        body = personalize(body_template, contact)
-                    except ValueError as exc:
-                        errors += 1
-                        print(f"Skipping email to {to_email}: {exc}")
-                        continue
 
                     if sent_count > 0:
                         time.sleep(

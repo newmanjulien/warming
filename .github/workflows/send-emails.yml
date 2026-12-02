@@ -2,10 +2,8 @@ name: Send Warming Emails
 
 on:
   schedule:
-    # Runs Monday-Friday at 14:35 UTC (9:35 AM EST / 10:35 AM EDT)
-    # Offset from :00 and from the sender repo to avoid queue delays and concurrent SMTP logins.
-    # Change to "35 14 * * *" to run every day including weekends.
-    - cron: "35 14 * * 1-5"
+    # Every hour, every day, at :17 (same as verifier; off the top of the hour to reduce dropped runs).
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -36,8 +34,14 @@ jobs:
       - name: Run email warmer
         id: run_sender
         env:
-          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
-          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_1_ADDRESS: ${{ secrets.EMAIL_1_ADDRESS }}
+          EMAIL_1_PASSWORD: ${{ secrets.EMAIL_1_PASSWORD }}
+          EMAIL_2_ADDRESS: ${{ secrets.EMAIL_2_ADDRESS }}
+          EMAIL_2_PASSWORD: ${{ secrets.EMAIL_2_PASSWORD }}
+          EMAIL_3_ADDRESS: ${{ secrets.EMAIL_3_ADDRESS }}
+          EMAIL_3_PASSWORD: ${{ secrets.EMAIL_3_PASSWORD }}
+          EMAIL_4_ADDRESS: ${{ secrets.EMAIL_4_ADDRESS }}
+          EMAIL_4_PASSWORD: ${{ secrets.EMAIL_4_PASSWORD }}
           SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
           TZ: America/New_York
         run: python -u main.py

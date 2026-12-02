@@ -50,23 +50,16 @@ def save_contacts(contacts):
     temp_file.replace(config.CONTACTS_FILE)
 
 
-def validate_config():
-    missing = [
-        name
-        for name, value in (
-            ("EMAIL_ADDRESS", config.EMAIL_ADDRESS),
-            ("EMAIL_PASSWORD", config.EMAIL_PASSWORD),
-            ("SMTP_SERVER", config.SMTP_SERVER),
-        )
-        if not value
-    ]
-    if missing:
-        print(f"Missing required environment variables: {', '.join(missing)}")
+def get_sender():
+    try:
+        accounts = config.load_accounts()
+    except ValueError as exc:
+        print(f"Config error: {exc}")
         sys.exit(1)
+    return config.select_account(accounts)
 
 
 def main():
-    validate_config()
     subject_template = load_template("subject.txt")
     body_template = load_template("body.txt")
 
@@ -76,9 +69,12 @@ def main():
     sent_count = 0
     errors = 0
 
+    sender = None
     if pending:
+        sender = get_sender()
+        print(f"Sending from {sender['address']}")
         try:
-            with connect_smtp() as server:
+            with connect_smtp(sender) as server:
                 for contact in pending:
                     if sent_count >= config.MAX_EMAILS_PER_RUN:
                         break
@@ -100,7 +96,7 @@ def main():
                         )
 
                     try:
-                        send_email(server, to_email, subject, body)
+                        send_email(server, sender, to_email, subject, body)
                         contact["Sent"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                         save_contacts(contacts)
                         sent_count += 1
@@ -115,6 +111,7 @@ def main():
     remaining = sum(1 for c in contacts if not c["Sent"])
 
     print("\n--- Run Summary ---")
+    print(f"Sender:           {sender['address'] if sender else 'none'}")
     print(f"Emails sent:      {sent_count}")
     print(f"Remaining unsent: {remaining}")
     print(f"Sending errors:   {errors}")

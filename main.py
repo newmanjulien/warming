@@ -48,6 +48,7 @@ def main():
     contacts = load_contacts()
     pending = [c for c in contacts if not c["Sent"]]
 
+    attempts = 0
     sent_count = 0
     errors = 0
 
@@ -58,18 +59,19 @@ def main():
         try:
             with connect_smtp(sender) as server:
                 for contact in pending:
-                    if sent_count >= config.MAX_EMAILS_PER_RUN:
+                    if attempts >= config.MAX_EMAILS_PER_RUN:
                         break
 
                     to_email = contact["Email"]
 
-                    if sent_count > 0:
+                    if attempts > 0:
                         time.sleep(
                             random.randint(
                                 config.MIN_DELAY_SECONDS, config.MAX_DELAY_SECONDS
                             )
                         )
 
+                    attempts += 1
                     try:
                         send_email(server, sender, to_email, subject, body)
                         contact["Sent"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -80,6 +82,7 @@ def main():
                     except (smtplib.SMTPException, OSError) as exc:
                         errors += 1
                         print(f"Failed to send email to {to_email}: {exc}")
+                        break
         except (smtplib.SMTPException, OSError) as exc:
             errors += 1
             print(f"SMTP connection error: {exc}")
@@ -88,6 +91,7 @@ def main():
 
     print("\n--- Run Summary ---")
     print(f"Sender:           {sender['address'] if sender else 'none'}")
+    print(f"SMTP attempts:    {attempts}")
     print(f"Emails sent:      {sent_count}")
     print(f"Remaining unsent: {remaining}")
     print(f"Sending errors:   {errors}")

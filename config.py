@@ -10,8 +10,10 @@ SMTP_SERVER = os.getenv("SMTP_SERVER") or "mail.privateemail.com"
 SMTP_PORT = 465
 SENDER_NAME = "Julien Newman"
 
-CONTACTS_FILE = BASE_DIR / "contacts.csv"
+CATEGORIES = ["coworking", "hotels", "restaurants"]
+CONTACTS_DIR = BASE_DIR / "contacts"
 TEMPLATES_DIR = BASE_DIR / "templates"
+STATE_FILE = BASE_DIR / "state.json"
 
 NUM_ACCOUNTS = 4
 MAX_EMAILS_PER_RUN = 2

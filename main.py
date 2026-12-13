@@ -63,6 +63,11 @@ def save_contacts(category, contacts):
     temp_file.replace(path)
 
 
+def _email_domain(address):
+    parts = address.rsplit("@", 1)
+    return parts[1].lower() if len(parts) == 2 else ""
+
+
 def select_next_category(last_category):
     """Cycle through CATEGORIES in order, returning the next one with unsent contacts."""
     categories = config.CATEGORIES
@@ -96,8 +101,10 @@ def main():
 
     attempts = 0
     sent_count = 0
+    rejected_count = 0
     errors = 0
     sender = None
+    seen_domains = set()
 
     if category and pending:
         subjects, bodies = load_templates(category)
@@ -110,6 +117,10 @@ def main():
                         break
 
                     to_email = contact["Email"]
+                    domain = _email_domain(to_email)
+                    if domain and domain in seen_domains:
+                        continue
+
                     subject = random.choice(subjects)
                     body = random.choice(bodies)
 
@@ -126,8 +137,17 @@ def main():
                         contact["Sent"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
                         contact["Sender"] = sender["address"]
                         save_contacts(category, contacts)
+                        if domain:
+                            seen_domains.add(domain)
                         sent_count += 1
                         print(f"Sent [{category}] email to {to_email} (Subject: {subject})")
+                    except smtplib.SMTPRecipientsRefused as exc:
+                        contact["Sent"] = f"FAILED:{datetime.now(timezone.utc).isoformat(timespec='seconds')}"
+                        contact["Sender"] = sender["address"]
+                        save_contacts(category, contacts)
+                        rejected_count += 1
+                        print(f"Recipient refused for {to_email}, marked failed: {exc}")
+                        continue
                     except (smtplib.SMTPException, OSError) as exc:
                         errors += 1
                         print(f"Failed to send email to {to_email}: {exc}")
@@ -147,6 +167,7 @@ def main():
     print(f"Sender:           {sender['address'] if sender else 'none'}")
     print(f"SMTP attempts:    {attempts}")
     print(f"Emails sent:      {sent_count}")
+    print(f"Rejected emails:  {rejected_count}")
     print(f"Remaining unsent: {remaining} (in {category or 'none'})")
     print(f"Sending errors:   {errors}")
 

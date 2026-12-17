@@ -1,5 +1,4 @@
 import os
-import random
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -34,8 +33,3 @@ def load_accounts():
     if not accounts:
         raise ValueError("Configure at least one EMAIL_N_ADDRESS/EMAIL_N_PASSWORD pair")
     return accounts
-
-
-def select_account(accounts):
-    """Pick one configured account at random for this run."""
-    return random.choice(accounts)

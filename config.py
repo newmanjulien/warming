@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-SMTP_SERVER = os.getenv("SMTP_SERVER") or "mail.privateemail.com"
+SMTP_SERVER = os.getenv("SMTP_SERVER")
 SMTP_PORT = 465
 SENDER_NAME = "Julien Newman"
 

@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from pathlib import Path
@@ -19,18 +20,29 @@ MAX_EMAILS_PER_RUN = 2
 MIN_DELAY_SECONDS = 30
 MAX_DELAY_SECONDS = 120
 
+ACCOUNT_VAR = re.compile(r"^EMAIL_([1-9]\d*)_(ADDRESS|PASSWORD)$")
+
 
 def load_accounts():
-    numbers = sorted({
-        int(m.group(1))
-        for key in os.environ
-        if (m := re.fullmatch(r"EMAIL_(\d+)_(ADDRESS|PASSWORD)", key))
-    })
+    values = {}
+    raw_json = (os.getenv("EMAIL_SECRETS_JSON") or "").strip()
+    if raw_json:
+        parsed = json.loads(raw_json)
+        if not isinstance(parsed, dict):
+            raise ValueError("EMAIL_SECRETS_JSON must be a JSON object")
+        for key, value in parsed.items():
+            if ACCOUNT_VAR.match(key) and isinstance(value, str):
+                values[key] = value
+    for key, value in os.environ.items():
+        if ACCOUNT_VAR.match(key):
+            values[key] = value
+
+    numbers = sorted({int(ACCOUNT_VAR.match(key).group(1)) for key in values})
     accounts = []
     for number in numbers:
         prefix = f"EMAIL_{number}"
-        address = (os.getenv(f"{prefix}_ADDRESS") or "").strip()
-        password = (os.getenv(f"{prefix}_PASSWORD") or "").strip()
+        address = values.get(f"{prefix}_ADDRESS", "").strip()
+        password = values.get(f"{prefix}_PASSWORD", "").strip()
         if bool(address) != bool(password):
             raise ValueError(f"Set both {prefix}_ADDRESS and {prefix}_PASSWORD")
         if address:

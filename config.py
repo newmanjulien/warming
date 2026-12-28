@@ -1,5 +1,5 @@
-import json
 import os
+import re
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -21,26 +21,20 @@ MAX_DELAY_SECONDS = 120
 
 
 def load_accounts():
-    raw = (os.getenv("ACCOUNTS_JSON") or "").strip()
-    if not raw:
-        raise ValueError("Set ACCOUNTS_JSON to a JSON list of account objects")
-    try:
-        entries = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"ACCOUNTS_JSON is not valid JSON: {exc}") from exc
-    if not isinstance(entries, list):
-        raise ValueError("ACCOUNTS_JSON must be a JSON array")
-
+    numbers = sorted({
+        int(m.group(1))
+        for key in os.environ
+        if (m := re.fullmatch(r"EMAIL_(\d+)_(ADDRESS|PASSWORD)", key))
+    })
     accounts = []
-    for number, entry in enumerate(entries, start=1):
-        if not isinstance(entry, dict):
-            raise ValueError(f"Account #{number} in ACCOUNTS_JSON must be an object")
-        address = str(entry.get("address") or "").strip()
-        password = str(entry.get("password") or "").strip()
-        if not address or not password:
-            raise ValueError(f"Account #{number} in ACCOUNTS_JSON needs both address and password")
-        accounts.append({"number": number, "address": address, "password": password})
-
+    for number in numbers:
+        prefix = f"EMAIL_{number}"
+        address = (os.getenv(f"{prefix}_ADDRESS") or "").strip()
+        password = (os.getenv(f"{prefix}_PASSWORD") or "").strip()
+        if bool(address) != bool(password):
+            raise ValueError(f"Set both {prefix}_ADDRESS and {prefix}_PASSWORD")
+        if address:
+            accounts.append({"number": number, "address": address, "password": password})
     if not accounts:
-        raise ValueError("Configure at least one account in ACCOUNTS_JSON")
+        raise ValueError("Configure at least one EMAIL_N_ADDRESS/EMAIL_N_PASSWORD pair")
     return accounts

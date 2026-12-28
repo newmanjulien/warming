@@ -31,14 +31,7 @@ jobs:
       - name: Run email warmer
         id: run_sender
         env:
-          EMAIL_1_ADDRESS: ${{ secrets.EMAIL_1_ADDRESS }}
-          EMAIL_1_PASSWORD: ${{ secrets.EMAIL_1_PASSWORD }}
-          EMAIL_2_ADDRESS: ${{ secrets.EMAIL_2_ADDRESS }}
-          EMAIL_2_PASSWORD: ${{ secrets.EMAIL_2_PASSWORD }}
-          EMAIL_3_ADDRESS: ${{ secrets.EMAIL_3_ADDRESS }}
-          EMAIL_3_PASSWORD: ${{ secrets.EMAIL_3_PASSWORD }}
-          EMAIL_4_ADDRESS: ${{ secrets.EMAIL_4_ADDRESS }}
-          EMAIL_4_PASSWORD: ${{ secrets.EMAIL_4_PASSWORD }}
+          ACCOUNTS_JSON: ${{ secrets.ACCOUNTS_JSON }}
           SMTP_SERVER: ${{ secrets.SMTP_SERVER }}
           TZ: America/New_York
         run: python -u main.py

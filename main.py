@@ -12,8 +12,8 @@ from email.utils import formataddr, formatdate, make_msgid
 import config
 
 ROUNDS = (
-    (1, "Sent", "Sender", ""),
-    (2, "Sent_2", "Sender_2", "_round2"),
+    (1, "Sent", "Sender", "", "Inquiry: "),
+    (2, "Sent_2", "Sender_2", "_round2", "Following up: "),
 )
 FIELDNAMES = ["Email", "Sent", "Sender", "Sent_2", "Sender_2"]
 
@@ -127,7 +127,7 @@ def main():
         print("All rounds complete — nothing left to send.")
         return
 
-    round_num, sent_field, sender_field, template_suffix = round_info
+    round_num, sent_field, sender_field, template_suffix, subject_prefix = round_info
     subjects, bodies = load_templates(category, template_suffix)
     try:
         sender = random.choice(config.load_accounts())
@@ -149,7 +149,7 @@ def main():
                     time.sleep(random.randint(config.MIN_DELAY_SECONDS, config.MAX_DELAY_SECONDS))
 
                 to_email = contact["Email"]
-                subject = random.choice(subjects)
+                subject = f"{subject_prefix}{random.choice(subjects)}"
                 body = random.choice(bodies)
                 attempts += 1
                 try:
